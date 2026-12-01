@@ -1,20 +1,20 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\WOLFSBERGERKATJA\\OneDrive - BHAK Judenburg, BAfEP Judenburg\\3. HAK\\APR\\GitHub\\ski-resort\\Skiresort\\Skiresort.csproj": {}
+    "C:\\Users\\Daniela\\OneDrive - BHAK Judenburg, BAfEP Judenburg\\3ck\\APR\\Skiresort\\ski-resort\\Skiresort\\Skiresort.csproj": {}
   },
   "projects": {
-    "C:\\Users\\WOLFSBERGERKATJA\\OneDrive - BHAK Judenburg, BAfEP Judenburg\\3. HAK\\APR\\GitHub\\ski-resort\\Skiresort\\Skiresort.csproj": {
+    "C:\\Users\\Daniela\\OneDrive - BHAK Judenburg, BAfEP Judenburg\\3ck\\APR\\Skiresort\\ski-resort\\Skiresort\\Skiresort.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\WOLFSBERGERKATJA\\OneDrive - BHAK Judenburg, BAfEP Judenburg\\3. HAK\\APR\\GitHub\\ski-resort\\Skiresort\\Skiresort.csproj",
+        "projectUniqueName": "C:\\Users\\Daniela\\OneDrive - BHAK Judenburg, BAfEP Judenburg\\3ck\\APR\\Skiresort\\ski-resort\\Skiresort\\Skiresort.csproj",
         "projectName": "Skiresort",
-        "projectPath": "C:\\Users\\WOLFSBERGERKATJA\\OneDrive - BHAK Judenburg, BAfEP Judenburg\\3. HAK\\APR\\GitHub\\ski-resort\\Skiresort\\Skiresort.csproj",
-        "packagesPath": "C:\\Users\\WOLFSBERGERKATJA\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\WOLFSBERGERKATJA\\OneDrive - BHAK Judenburg, BAfEP Judenburg\\3. HAK\\APR\\GitHub\\ski-resort\\Skiresort\\obj\\",
+        "projectPath": "C:\\Users\\Daniela\\OneDrive - BHAK Judenburg, BAfEP Judenburg\\3ck\\APR\\Skiresort\\ski-resort\\Skiresort\\Skiresort.csproj",
+        "packagesPath": "C:\\Users\\Daniela\\.nuget\\packages\\",
+        "outputPath": "C:\\Users\\Daniela\\OneDrive - BHAK Judenburg, BAfEP Judenburg\\3ck\\APR\\Skiresort\\ski-resort\\Skiresort\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
-          "C:\\Users\\WOLFSBERGERKATJA\\AppData\\Roaming\\NuGet\\NuGet.Config"
+          "C:\\Users\\Daniela\\AppData\\Roaming\\NuGet\\NuGet.Config"
         ],
         "originalTargetFrameworks": [
           "net10.0"
