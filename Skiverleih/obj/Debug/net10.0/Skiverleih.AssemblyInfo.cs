@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("Skiverleih")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+86bfe670a5890ac5d5c93acef0827294099d0ebb")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+ffd17003a6b1fa9530d54c2c4264d62776d94a1a")]
 [assembly: System.Reflection.AssemblyProductAttribute("Skiverleih")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Skiverleih")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
