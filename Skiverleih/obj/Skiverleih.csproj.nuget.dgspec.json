@@ -1,20 +1,20 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\WOLFSBERGERKATJA\\OneDrive - BHAK Judenburg, BAfEP Judenburg\\3. HAK\\APR\\GitHub\\ski-resort\\Skiverleih\\Skiverleih.csproj": {}
+    "c:\\Users\\Jasmin\\OneDrive - BHAK Judenburg, BAfEP Judenburg\\3. Schuljahr\\APR\\Ski-resort\\ski-resort\\Skiverleih\\Skiverleih.csproj": {}
   },
   "projects": {
-    "C:\\Users\\WOLFSBERGERKATJA\\OneDrive - BHAK Judenburg, BAfEP Judenburg\\3. HAK\\APR\\GitHub\\ski-resort\\Skiverleih\\Skiverleih.csproj": {
+    "c:\\Users\\Jasmin\\OneDrive - BHAK Judenburg, BAfEP Judenburg\\3. Schuljahr\\APR\\Ski-resort\\ski-resort\\Skiverleih\\Skiverleih.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\WOLFSBERGERKATJA\\OneDrive - BHAK Judenburg, BAfEP Judenburg\\3. HAK\\APR\\GitHub\\ski-resort\\Skiverleih\\Skiverleih.csproj",
+        "projectUniqueName": "c:\\Users\\Jasmin\\OneDrive - BHAK Judenburg, BAfEP Judenburg\\3. Schuljahr\\APR\\Ski-resort\\ski-resort\\Skiverleih\\Skiverleih.csproj",
         "projectName": "Skiverleih",
-        "projectPath": "C:\\Users\\WOLFSBERGERKATJA\\OneDrive - BHAK Judenburg, BAfEP Judenburg\\3. HAK\\APR\\GitHub\\ski-resort\\Skiverleih\\Skiverleih.csproj",
-        "packagesPath": "C:\\Users\\WOLFSBERGERKATJA\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\WOLFSBERGERKATJA\\OneDrive - BHAK Judenburg, BAfEP Judenburg\\3. HAK\\APR\\GitHub\\ski-resort\\Skiverleih\\obj\\",
+        "projectPath": "c:\\Users\\Jasmin\\OneDrive - BHAK Judenburg, BAfEP Judenburg\\3. Schuljahr\\APR\\Ski-resort\\ski-resort\\Skiverleih\\Skiverleih.csproj",
+        "packagesPath": "C:\\Users\\Jasmin\\.nuget\\packages\\",
+        "outputPath": "c:\\Users\\Jasmin\\OneDrive - BHAK Judenburg, BAfEP Judenburg\\3. Schuljahr\\APR\\Ski-resort\\ski-resort\\Skiverleih\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
-          "C:\\Users\\WOLFSBERGERKATJA\\AppData\\Roaming\\NuGet\\NuGet.Config"
+          "C:\\Users\\Jasmin\\AppData\\Roaming\\NuGet\\NuGet.Config"
         ],
         "originalTargetFrameworks": [
           "net10.0"
@@ -64,7 +64,7 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.401/PortableRuntimeIdentifierGraph.json",
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.404/PortableRuntimeIdentifierGraph.json",
           "packagesToPrune": {
             "Microsoft.AspNetCore": "(,10.0.32767]",
             "Microsoft.AspNetCore.Antiforgery": "(,10.0.32767]",
