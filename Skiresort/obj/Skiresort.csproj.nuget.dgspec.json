@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\Daniela\\OneDrive - BHAK Judenburg, BAfEP Judenburg\\3ck\\APR\\Skiresort\\ski-resort\\Skiresort\\Skiresort.csproj": {}
+    "C:\\Users\\Daniela\\OneDrive - BHAK Judenburg, BAfEP Judenburg\\Dokumente\\Schule\\3ck\\APR\\Skiresort\\ski-resort\\Skiresort\\Skiresort.csproj": {}
   },
   "projects": {
-    "C:\\Users\\Daniela\\OneDrive - BHAK Judenburg, BAfEP Judenburg\\3ck\\APR\\Skiresort\\ski-resort\\Skiresort\\Skiresort.csproj": {
+    "C:\\Users\\Daniela\\OneDrive - BHAK Judenburg, BAfEP Judenburg\\Dokumente\\Schule\\3ck\\APR\\Skiresort\\ski-resort\\Skiresort\\Skiresort.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\Daniela\\OneDrive - BHAK Judenburg, BAfEP Judenburg\\3ck\\APR\\Skiresort\\ski-resort\\Skiresort\\Skiresort.csproj",
+        "projectUniqueName": "C:\\Users\\Daniela\\OneDrive - BHAK Judenburg, BAfEP Judenburg\\Dokumente\\Schule\\3ck\\APR\\Skiresort\\ski-resort\\Skiresort\\Skiresort.csproj",
         "projectName": "Skiresort",
-        "projectPath": "C:\\Users\\Daniela\\OneDrive - BHAK Judenburg, BAfEP Judenburg\\3ck\\APR\\Skiresort\\ski-resort\\Skiresort\\Skiresort.csproj",
+        "projectPath": "C:\\Users\\Daniela\\OneDrive - BHAK Judenburg, BAfEP Judenburg\\Dokumente\\Schule\\3ck\\APR\\Skiresort\\ski-resort\\Skiresort\\Skiresort.csproj",
         "packagesPath": "C:\\Users\\Daniela\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\Daniela\\OneDrive - BHAK Judenburg, BAfEP Judenburg\\3ck\\APR\\Skiresort\\ski-resort\\Skiresort\\obj\\",
+        "outputPath": "C:\\Users\\Daniela\\OneDrive - BHAK Judenburg, BAfEP Judenburg\\Dokumente\\Schule\\3ck\\APR\\Skiresort\\ski-resort\\Skiresort\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
           "C:\\Users\\Daniela\\AppData\\Roaming\\NuGet\\NuGet.Config"
