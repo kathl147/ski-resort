@@ -1,21 +1,14 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-public sealed class HuettenEintrag
-{
-    [JsonPropertyName("Menü")]
-    public string? Menü { get; set; }
-
-    [JsonPropertyName("Preis")]
-    public string? Preis { get; set; }
-
-    [JsonPropertyName("Extras")]
-    public string? Extras { get; set; }
-}
+public sealed record HuettenEintrag(
+    [property: JsonPropertyName("Menü")] string? Menü,
+    [property: JsonPropertyName("Preis")] string? Preis,
+    [property: JsonPropertyName("Extras")] string? Extras);
 
 public static class Huetten
 {
-    private static readonly string CsvPath = FindCsv();
+    private static readonly string CsvPath = Path.Combine(Directory.GetCurrentDirectory(), "huetten.csv");
 
     public static IResult Get()
     {
@@ -31,12 +24,10 @@ public static class Huetten
             if (fields.Length != 3)
                 continue;
 
-            entries.Add(new HuettenEintrag
-            {
-                Menü = fields[0].Trim(),
-                Preis = fields[1].Trim(),
-                Extras = fields[2].Trim()
-            });
+            entries.Add(new HuettenEintrag(
+                fields[0].Trim(),
+                fields[1].Trim(),
+                fields[2].Trim()));
         }
 
         return Results.Json(entries);
@@ -48,9 +39,7 @@ public static class Huetten
 
         try
         {
-            entry = await JsonSerializer.DeserializeAsync<HuettenEintrag>(
-                request.Body,
-                new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+            entry = await JsonSerializer.DeserializeAsync<HuettenEintrag>(request.Body);
         }
         catch (JsonException)
         {
@@ -70,7 +59,7 @@ public static class Huetten
 
         File.AppendAllText(CsvPath, (File.ReadAllText(CsvPath).EndsWith('\n') ? "" : Environment.NewLine) + line + Environment.NewLine);
 
-        return Results.Created("/huetten", new HuettenEintrag
+        return Results.Created("/huetten", entry with
         {
             Menü = entry.Menü.Trim(),
             Preis = entry.Preis.Trim(),
@@ -84,21 +73,5 @@ public static class Huetten
             && !value.Contains(';')
             && !value.Contains('\r')
             && !value.Contains('\n');
-    }
-
-    private static string FindCsv()
-    {
-        string[] candidates =
-        {
-            Path.Combine(Directory.GetCurrentDirectory(), "huetten.csv"),
-            Path.Combine(Directory.GetCurrentDirectory(), "Skiresort", "huetten.csv"),
-            Path.Combine(AppContext.BaseDirectory, "huetten.csv")
-        };
-
-        string? path = candidates.FirstOrDefault(File.Exists);
-        if (path is null)
-            throw new FileNotFoundException("CSV-Datei nicht gefunden: huetten.csv");
-
-        return path;
     }
 }
