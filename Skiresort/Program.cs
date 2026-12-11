@@ -1,3 +1,4 @@
+
 var builder = WebApplication.CreateBuilder(args);
 var app = builder.Build();
 
@@ -81,6 +82,7 @@ bool IstGueltig(string? wert)
 app.MapGet("/skiverleih", skiverleih);
 app.MapGet("/huetten", huetten);
 app.MapPost("/huetten", huettenPost);
+
 
 app.Run();
 
