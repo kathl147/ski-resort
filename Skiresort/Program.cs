@@ -56,4 +56,3 @@ app.MapPost("/new", ProduktAnlegen);
 
 app.Run();
 
-record HuettenEintrag(string? Menü, string? Preis, string? Extras);
