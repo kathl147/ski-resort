@@ -1,20 +1,18 @@
+using System.Text.Json;
 var builder = WebApplication.CreateBuilder(args);
 var app = builder.Build();
 
 IResult skiverleih()
 {
-    string csvPath = FindCsv("skiverleih_katja.csv");
-    string[] inhalt = File.ReadAllLines(csvPath);
+    string[] inhalt = File.ReadAllLines("C:/Users/WOLFSBERGERKATJA/OneDrive - BHAK Judenburg, BAfEP Judenburg/3. HAK/APR/GitHub/ski-resort/Skiresort/skiverleih_katja.csv");
+
+    Console.WriteLine(inhalt);
     var verleih = new List<object>();
 
     for (int i = 1; i < inhalt.Length; i++)
     {
-        if (string.IsNullOrWhiteSpace(inhalt[i]))
-            continue;
-
-        string[] felder = inhalt[i].Split(',');
-        if (felder.Length != 4)
-            continue;
+        string[] felder = inhalt[i].Split(",");
+        Console.WriteLine(felder[0]);
 
         verleih.Add(new{
             artikel = felder[0],
@@ -25,22 +23,6 @@ IResult skiverleih()
     }
 
     return Results.Json(verleih);
-}
-
-static string FindCsv(string fileName)
-{
-    string[] candidates =
-    {
-        Path.Combine(Directory.GetCurrentDirectory(), fileName),
-        Path.Combine(Directory.GetCurrentDirectory(), "Skiresort", fileName),
-        Path.Combine(AppContext.BaseDirectory, fileName)
-    };
-
-    string? path = candidates.FirstOrDefault(File.Exists);
-    if (path is null)
-        throw new FileNotFoundException($"CSV-Datei nicht gefunden: {fileName}");
-
-    return path;
 }
 
 app.MapGet("/skiverleih", skiverleih);

@@ -1,10 +1,9 @@
 using System.Text.Json;
-using System.Text.Json.Serialization;
 
 public sealed record HuettenEintrag(
-    [property: JsonPropertyName("Menü")] string? Menü,
-    [property: JsonPropertyName("Preis")] string? Preis,
-    [property: JsonPropertyName("Extras")] string? Extras);
+    string? Menü,
+    string? Preis,
+    string? Extras);
 
 public static class Huetten
 {
@@ -21,8 +20,6 @@ public static class Huetten
                 continue;
 
             string[] fields = lines[i].Split(',');
-            if (fields.Length != 3)
-                continue;
 
             entries.Add(new HuettenEintrag(
                 fields[0].Trim(),
