@@ -1,4 +1,9 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
 using System.Text.Json;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Http;
 var builder = WebApplication.CreateBuilder(args);
 var app = builder.Build();
 
@@ -27,5 +32,6 @@ IResult skiverleih()
 
 
 app.MapGet("/skiverleih", skiverleih);
+
 
 app.Run();
