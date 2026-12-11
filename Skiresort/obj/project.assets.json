@@ -13,11 +13,11 @@
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "C:\\Users\\WOLFSBERGERKATJA\\OneDrive - BHAK Judenburg, BAfEP Judenburg\\3. HAK\\APR\\GitHub\\ski-resort\\Skiresort\\Skiresort.csproj",
+      "projectUniqueName": "C:\\Users\\WOLFSBERGERKATJA\\OneDrive - BHAK Judenburg, BAfEP Judenburg\\Dokumente\\GitHub\\ski-resort\\Skiresort\\Skiresort.csproj",
       "projectName": "Skiresort",
-      "projectPath": "C:\\Users\\WOLFSBERGERKATJA\\OneDrive - BHAK Judenburg, BAfEP Judenburg\\3. HAK\\APR\\GitHub\\ski-resort\\Skiresort\\Skiresort.csproj",
+      "projectPath": "C:\\Users\\WOLFSBERGERKATJA\\OneDrive - BHAK Judenburg, BAfEP Judenburg\\Dokumente\\GitHub\\ski-resort\\Skiresort\\Skiresort.csproj",
       "packagesPath": "C:\\Users\\WOLFSBERGERKATJA\\.nuget\\packages\\",
-      "outputPath": "C:\\Users\\WOLFSBERGERKATJA\\OneDrive - BHAK Judenburg, BAfEP Judenburg\\3. HAK\\APR\\GitHub\\ski-resort\\Skiresort\\obj\\",
+      "outputPath": "C:\\Users\\WOLFSBERGERKATJA\\OneDrive - BHAK Judenburg, BAfEP Judenburg\\Dokumente\\GitHub\\ski-resort\\Skiresort\\obj\\",
       "projectStyle": "PackageReference",
       "configFilePaths": [
         "C:\\Users\\WOLFSBERGERKATJA\\AppData\\Roaming\\NuGet\\NuGet.Config"
