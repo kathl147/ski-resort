@@ -1,4 +1,3 @@
-using System.Text.Json;
 var builder = WebApplication.CreateBuilder(args);
 var app = builder.Build();
 
@@ -47,20 +46,9 @@ IResult huetten()
     return Results.Json(speisen);
 }
 
-async Task<IResult> huettenPost(HttpRequest request)
+IResult huettenPost(HuettenEintrag eintrag)
 {
-    HuettenEintrag? eintrag;
-
-    try
-    {
-        eintrag = await JsonSerializer.DeserializeAsync<HuettenEintrag>(request.Body);
-    }
-    catch (JsonException)
-    {
-        return Results.BadRequest();
-    }
-
-    if (eintrag is null || !IstGueltig(eintrag.Menü) || !IstGueltig(eintrag.Preis) || !IstGueltig(eintrag.Extras))
+    if (!IstGueltig(eintrag.Menü) || !IstGueltig(eintrag.Preis) || !IstGueltig(eintrag.Extras))
         return Results.BadRequest();
 
     string line = string.Join(',', new[]
