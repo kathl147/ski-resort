@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("Skiresort")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+25b702b63dfc0bdb9cd70e3383995790df5ea384")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+d083026cdd0452490ac1ab2f237961502255a260")]
 [assembly: System.Reflection.AssemblyProductAttribute("Skiresort")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Skiresort")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
