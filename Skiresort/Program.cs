@@ -4,23 +4,24 @@ using System.Text.Json;
 var builder = WebApplication.CreateBuilder(args);
 var app = builder.Build();
 
-IResult skiverleih()
+IResult Pisten()
 {
     string[] inhalt = File.ReadAllLines("C:/Users/WOLFSBERGERKATJA/OneDrive - BHAK Judenburg, BAfEP Judenburg/3. HAK/APR/GitHub/ski-resort/Skiresort/skiverleih_katja.csv");
     
+    string[] inhalt = File.ReadAllLines("C:/Users/Daniela/OneDrive - BHAK Judenburg, BAfEP Judenburg/Dokumente/Schule/3ck/APR/Skiresort/ski-resort/Skiresort/pisten.csv");
+
     Console.WriteLine(inhalt);
-    var verleih = new List<object>();
+    var pisten = new List<object>(); /*in Phython: pisten =[]*/
 
     for (int i = 1; i < inhalt.Length; i++)
     {
         string[] felder = inhalt[i].Split(",");
         Console.WriteLine(felder[0]);
 
-        verleih.Add(new{
-            artikel = felder[0],
+        pisten.Add(new {
+            name = felder[0],
             kategorie = felder[1],
-            preis_pro_stunde = felder[2],
-            größe = felder[3]
+            laenge_km = felder[2]
         });
     }
 
@@ -56,3 +57,9 @@ app.MapPost("/new", ProduktAnlegen);
 
 app.Run();
 
+    return Results.Json(pisten);
+}
+
+app.MapGet("/", () => "Hello World!");
+app.MapGet("/pisten", Pisten);
+app.Run();
