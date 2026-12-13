@@ -27,34 +27,4 @@ public static class Huetten
         return Results.Ok(meals);
     }
 
-    public static IResult Post(HuettenEintrag? entry)
-    {
-        if (entry is null
-            || !IsValid(entry.Menü)
-            || !IsValid(entry.Preis)
-            || !IsValid(entry.Extras))
-        {
-            return Results.BadRequest();
-        }
-
-        var savedEntry = new HuettenEintrag(
-            entry.Menü!.Trim(),
-            entry.Preis!.Trim(),
-            entry.Extras!.Trim());
-        string line = string.Join(',', savedEntry.Menü, savedEntry.Preis, savedEntry.Extras);
-        string prefix = File.ReadAllText(CsvPath).EndsWith('\n') ? "" : Environment.NewLine;
-        File.AppendAllText(CsvPath, prefix + line + Environment.NewLine);
-
-        return Results.Created("/huetten", savedEntry);
-    }
-
-    private static bool IsValid(string? value)
-    {
-        return !string.IsNullOrWhiteSpace(value)
-            && !value.Contains(';')
-            && !value.Contains('\r')
-            && !value.Contains('\n');
-    }
 }
-
-public record HuettenEintrag(string? Menü, string? Preis, string? Extras);

@@ -55,5 +55,4 @@ IResult GetSkiverleih()
 app.MapGet("/pisten", GetPisten);
 app.MapGet("/skiverleih", GetSkiverleih);
 app.MapGet("/huetten", Huetten.Get);
-app.MapPost("/huetten", Huetten.Post);
 app.Run();
