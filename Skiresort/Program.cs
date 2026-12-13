@@ -52,7 +52,32 @@ IResult GetSkiverleih()
     return Results.Ok(items);
 }
 
+IResult GetHuetten()
+{
+    string[] lines = File.ReadAllLines("huetten.csv");
+    var meals = new List<object>();
+
+    for (int i = 1; i < lines.Length; i++)
+    {
+        if (string.IsNullOrWhiteSpace(lines[i]))
+            continue;
+
+        string[] fields = lines[i].Split(',');
+        if (fields.Length != 3)
+            throw new InvalidDataException($"Ungültiger Hütten-Datensatz in Zeile {i + 1}.");
+
+        meals.Add(new
+        {
+            Menü = fields[0].Trim(),
+            Preis = fields[1].Trim(),
+            Extras = fields[2].Trim()
+        });
+    }
+
+    return Results.Ok(meals);
+}
+
 app.MapGet("/pisten", GetPisten);
 app.MapGet("/skiverleih", GetSkiverleih);
-app.MapGet("/huetten", Huetten.Get);
+app.MapGet("/huetten", GetHuetten);
 app.Run();
