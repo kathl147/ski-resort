@@ -1,0 +1,22 @@
+[
+    {
+        "name": "Autobahn",
+        "kategorie": "blau",
+        "laenge_km": 5
+    },
+    {
+        "name": "Pauli Piste",
+        "kategorie": "rot",
+        "laenge_km": 7
+    },
+    {
+        "name": "Black",
+        "kategorie": "schwarz",
+        "laenge_km": 3
+    },
+    {
+        "name": "Kinderpiste",
+        "kategorie": "blau",
+        "laenge_km": 1
+    }
+]
