@@ -1,5 +1,3 @@
-using System.Text.Json;
-
 var builder = WebApplication.CreateBuilder(args);
 var app = builder.Build();
 
@@ -79,51 +77,38 @@ IResult GetHuetten()
     return Results.Ok(meals);
 }
 
-async Task<IResult> PostHuetten(JsonElement meal, CancellationToken cancellationToken)
+async Task<IResult> PostHuetten(HuettenEintrag? meal, CancellationToken cancellationToken)
 {
-    if (meal.ValueKind != JsonValueKind.Object ||
-        !TryReadHuettenField(meal, "Menü", out string menu) ||
-        !TryReadHuettenField(meal, "Preis", out string price) ||
-        !TryReadHuettenField(meal, "Extras", out string extras))
+    if (meal is null ||
+        UngültigesFeld(meal.Menü) ||
+        UngültigesFeld(meal.Preis) ||
+        UngültigesFeld(meal.Extras))
     {
         return Results.BadRequest();
     }
 
-    var savedMeal = new
-    {
-        Menü = menu,
-        Preis = price,
-        Extras = extras
-    };
+    string menu = meal.Menü!.Trim();
+    string price = meal.Preis!.Trim();
+    string extras = meal.Extras!.Trim();
 
-    string csvLine = $"{menu}, {price}, {extras}{Environment.NewLine}";
-    await File.AppendAllTextAsync("huetten.csv", csvLine, cancellationToken);
+    await File.AppendAllTextAsync(
+        "huetten.csv",
+        $"{menu}, {price}, {extras}{Environment.NewLine}",
+        cancellationToken);
 
-    return Results.Created("/huetten", savedMeal);
+    return Results.Created("/huetten", new { Menü = menu, Preis = price, Extras = extras });
 }
 
-bool TryReadHuettenField(JsonElement meal, string fieldName, out string value)
-{
-    value = string.Empty;
-
-    if (!meal.TryGetProperty(fieldName, out JsonElement field) ||
-        field.ValueKind != JsonValueKind.String)
-    {
-        return false;
-    }
-
-    string? text = field.GetString();
-    if (string.IsNullOrWhiteSpace(text) || text.IndexOfAny(new[] { ';', '\r', '\n' }) >= 0)
-    {
-        return false;
-    }
-
-    value = text.Trim();
-    return true;
-}
+bool UngültigesFeld(string? feld) =>
+    string.IsNullOrWhiteSpace(feld) ||
+    feld.Contains(';') ||
+    feld.Contains('\n') ||
+    feld.Contains('\r');
 
 app.MapGet("/pisten", GetPisten);
 app.MapGet("/skiverleih", GetSkiverleih);
 app.MapGet("/huetten", GetHuetten);
 app.MapPost("/huetten", PostHuetten);
 app.Run();
+
+sealed record HuettenEintrag(string? Menü, string? Preis, string? Extras);
