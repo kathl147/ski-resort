@@ -4,12 +4,16 @@ using System.Text.Json;
 var builder = WebApplication.CreateBuilder(args);
 var app = builder.Build();
 var pistenCsvPfad = Path.Combine(builder.Environment.ContentRootPath, "pisten.csv");
+var huettenCsvPfad = Path.Combine(builder.Environment.ContentRootPath, "huetten.csv");
 var skiverleihCsvPfad = Path.Combine(builder.Environment.ContentRootPath, "skiverleih_katja.csv");
 
 app.MapGet("/", () => "Hello World!");
 app.MapGet("/pisten", () => CsvLesen(pistenCsvPfad, ','));
+app.MapPost("/pisten", (JsonElement eintrag) => CsvAnlegen(pistenCsvPfad, ',', "/pisten", eintrag));
+app.MapGet("/huetten", () => CsvLesen(huettenCsvPfad, ','));
+app.MapPost("/huetten", (JsonElement eintrag) => CsvAnlegen(huettenCsvPfad, ',', "/huetten", eintrag));
 app.MapGet("/skiverleih", () => CsvLesen(skiverleihCsvPfad, ','));
-app.MapPost("/skiverleih", SkiverleihAnlegen);
+app.MapPost("/skiverleih", (JsonElement eintrag) => CsvAnlegen(skiverleihCsvPfad, ',', "/skiverleih", eintrag));
 
 app.Run();
 
@@ -35,15 +39,15 @@ IResult CsvLesen(string csvPfad, char trennzeichen)
         var eintrag = new Dictionary<string, object>(StringComparer.Ordinal);
         for (var j = 0; j < kopfzeile.Length; j++)
         {
-            if (trennzeichen == ',' &&
-                kopfzeile[j] == "laenge_km" &&
-                int.TryParse(werte[j], NumberStyles.Integer, CultureInfo.InvariantCulture, out var laenge))
+            var wert = werte[j].Trim();
+            if (kopfzeile[j] == "laenge_km" &&
+                int.TryParse(wert, NumberStyles.Integer, CultureInfo.InvariantCulture, out var laenge))
             {
                 eintrag.Add(kopfzeile[j], laenge);
             }
             else
             {
-                eintrag.Add(kopfzeile[j], werte[j]);
+                eintrag.Add(kopfzeile[j], wert);
             }
         }
 
@@ -53,17 +57,17 @@ IResult CsvLesen(string csvPfad, char trennzeichen)
     return Results.Ok(eintraege);
 }
 
-IResult SkiverleihAnlegen(JsonElement artikel)
+IResult CsvAnlegen(string csvPfad, char trennzeichen, string route, JsonElement eintrag)
 {
-    var zeilen = File.ReadAllLines(skiverleihCsvPfad);
-    var kopfzeile = LeseKopfzeile(zeilen, ',');
-    if (artikel.ValueKind != JsonValueKind.Object)
+    var zeilen = File.ReadAllLines(csvPfad);
+    var kopfzeile = LeseKopfzeile(zeilen, trennzeichen);
+    if (eintrag.ValueKind != JsonValueKind.Object)
     {
         return Results.BadRequest(new { fehler = "Der Request-Body muss ein JSON-Objekt sein." });
     }
 
     var angegebeneFelder = new HashSet<string>(StringComparer.Ordinal);
-    foreach (var eigenschaft in artikel.EnumerateObject())
+    foreach (var eigenschaft in eintrag.EnumerateObject())
     {
         if (!angegebeneFelder.Add(eigenschaft.Name) ||
             !kopfzeile.Contains(eigenschaft.Name, StringComparer.Ordinal))
@@ -78,10 +82,10 @@ IResult SkiverleihAnlegen(JsonElement artikel)
     }
 
     var werte = new string[kopfzeile.Length];
-    var gespeicherterArtikel = new Dictionary<string, string>(StringComparer.Ordinal);
+    var gespeicherterEintrag = new Dictionary<string, string>(StringComparer.Ordinal);
     for (var i = 0; i < kopfzeile.Length; i++)
     {
-        if (!artikel.TryGetProperty(kopfzeile[i], out var eigenschaft) ||
+        if (!eintrag.TryGetProperty(kopfzeile[i], out var eigenschaft) ||
             eigenschaft.ValueKind != JsonValueKind.String)
         {
             return Results.BadRequest(new { fehler = $"Das Feld '{kopfzeile[i]}' muss ein Textwert sein." });
@@ -89,7 +93,7 @@ IResult SkiverleihAnlegen(JsonElement artikel)
 
         var wert = eigenschaft.GetString();
         if (string.IsNullOrWhiteSpace(wert) ||
-            wert.Contains(',') ||
+            wert.Contains(trennzeichen) ||
             wert.Contains(';') ||
             wert.Contains('\r') ||
             wert.Contains('\n'))
@@ -98,18 +102,18 @@ IResult SkiverleihAnlegen(JsonElement artikel)
         }
 
         werte[i] = wert;
-        gespeicherterArtikel.Add(kopfzeile[i], wert);
+        gespeicherterEintrag.Add(kopfzeile[i], wert);
     }
 
-    var csvInhalt = File.ReadAllText(skiverleihCsvPfad);
+    var csvInhalt = File.ReadAllText(csvPfad);
     var zeilenumbruch = csvInhalt.EndsWith('\n') || csvInhalt.EndsWith('\r')
         ? string.Empty
         : Environment.NewLine;
     File.AppendAllText(
-        skiverleihCsvPfad,
-        zeilenumbruch + string.Join(',', werte) + Environment.NewLine);
+        csvPfad,
+        zeilenumbruch + string.Join(trennzeichen, werte) + Environment.NewLine);
 
-    return Results.Created("/skiverleih", gespeicherterArtikel);
+    return Results.Created(route, gespeicherterEintrag);
 }
 
 string[] LeseKopfzeile(string[] zeilen, char trennzeichen)
@@ -119,7 +123,12 @@ string[] LeseKopfzeile(string[] zeilen, char trennzeichen)
         throw new InvalidDataException("Die CSV-Datei enthält keine Kopfzeile.");
     }
 
-    var kopfzeile = zeilen[0].TrimStart('\uFEFF').Split(trennzeichen);
+    var kopfzeile = zeilen[0]
+        .TrimStart('\uFEFF')
+        .Split(trennzeichen)
+        .Select(feld => feld.Trim())
+        .ToArray();
+
     if (kopfzeile.Any(string.IsNullOrWhiteSpace) ||
         kopfzeile.Distinct(StringComparer.Ordinal).Count() != kopfzeile.Length)
     {
