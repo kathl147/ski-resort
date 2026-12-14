@@ -1,147 +1,139 @@
+using System.Globalization;
 using System.Text.Json;
 
 var builder = WebApplication.CreateBuilder(args);
 var app = builder.Build();
+var pistenCsvPfad = Path.Combine(builder.Environment.ContentRootPath, "pisten.csv");
+var huettenCsvPfad = Path.Combine(builder.Environment.ContentRootPath, "huetten.csv");
+var skiverleihCsvPfad = Path.Combine(builder.Environment.ContentRootPath, "skiverleih_katja.csv");
 
-<<<<<<<<< Temporary merge branch 1
-Console.WriteLine("Pisten werden geladen...");
-
-string inhalt = File.ReadAllText("C:/Users/Daniela/OneDrive - BHAK Judenburg, BAfEP Judenburg/Dokumente/Schule/3ck/APR/Skiresort/ski-resort/Skiresort/pisten.csv");
-Console.WriteLine(inhalt);
-
-IResult Pisten()
-=========
-IResult GetPisten()
->>>>>>>>> Temporary merge branch 2
-{
-    string[] lines = File.ReadAllLines("pisten.csv");
-    var pistes = new List<object>();
-
-    for (int i = 1; i < lines.Length; i++)
-    {
-        if (string.IsNullOrWhiteSpace(lines[i]))
-            continue;
-
-        string[] fields = lines[i].Split(',');
-        if (fields.Length != 3)
-            throw new InvalidDataException($"Ungültiger Pisten-Datensatz in Zeile {i + 1}.");
-
-        pistes.Add(new
-        {
-            name = fields[0].Trim(),
-            kategorie = fields[1].Trim(),
-            laenge_km = fields[2].Trim()
-        });
-    }
-
-    return Results.Ok(pistes);
-}
-
-<<<<<<<<< Temporary merge branch 1
-IResult PistenAnlegen(JsonElement pisten)
-{
-    string name = pisten.GetProperty("name").GetString();
-    Console.WriteLine(name);
-    string kategorie = pisten.GetProperty("kategorie").GetString();
-    Console.WriteLine(kategorie);
-    int laenge_km = pisten.GetProperty("laenge_km").GetInt16();
-    Console.WriteLine(laenge_km);
-
-    string csv_zeile = name + "," + kategorie + "," + laenge_km.ToString();
-    File.AppendAllText("C:/Users/Daniela/OneDrive - BHAK Judenburg, BAfEP Judenburg/Dokumente/Schule/3ck/APR/Skiresort/ski-resort/Skiresort/pisten.csv", csv_zeile + Environment.NewLine);
-    
-    return Results.Json(pisten, statusCode: 201);
-}
 app.MapGet("/", () => "Hello World!");
-app.MapGet("/pisten", Pisten);
+app.MapGet("/pisten", () => CsvLesen(pistenCsvPfad, ','));
+app.MapPost("/pisten", (JsonElement eintrag) => CsvAnlegen(pistenCsvPfad, ',', "/pisten", eintrag));
+app.MapGet("/huetten", () => CsvLesen(huettenCsvPfad, ','));
+app.MapPost("/huetten", (JsonElement eintrag) => CsvAnlegen(huettenCsvPfad, ',', "/huetten", eintrag));
+app.MapGet("/skiverleih", () => CsvLesen(skiverleihCsvPfad, ','));
+app.MapPost("/skiverleih", (JsonElement eintrag) => CsvAnlegen(skiverleihCsvPfad, ',', "/skiverleih", eintrag));
 
-app.MapPost("/newPiste", PistenAnlegen);
-
-=========
-IResult GetSkiverleih()
-{
-    string[] lines = File.ReadAllLines("skiverleih_katja.csv");
-    var items = new List<object>();
-
-    for (int i = 1; i < lines.Length; i++)
-    {
-        if (string.IsNullOrWhiteSpace(lines[i]))
-            continue;
-
-        string[] fields = lines[i].Split(',');
-        if (fields.Length != 4)
-            throw new InvalidDataException($"Ungültiger Skiverleih-Datensatz in Zeile {i + 1}.");
-
-        items.Add(new
-        {
-            artikel = fields[0].Trim(),
-            kategorie = fields[1].Trim(),
-            preis_pro_stunde = fields[2].Trim(),
-            größe = fields[3].Trim()
-        });
-    }
-
-    return Results.Ok(items);
-}
-
-IResult PistenAnlegen(JsonElement pisten)
-{
-    string[] lines = File.ReadAllLines("huetten.csv");
-    var meals = new List<object>();
-
-    for (int i = 1; i < lines.Length; i++)
-    {
-        if (string.IsNullOrWhiteSpace(lines[i]))
-            continue;
-
-        string[] fields = lines[i].Split(',');
-        if (fields.Length != 3)
-            throw new InvalidDataException($"Ungültiger Hütten-Datensatz in Zeile {i + 1}.");
-
-        meals.Add(new
-        {
-            Menü = fields[0].Trim(),
-            Preis = fields[1].Trim(),
-            Extras = fields[2].Trim()
-        });
-    }
-
-    return Results.Ok(meals);
-}
-
-async Task<IResult> PostHuetten(HuettenEintrag? meal, CancellationToken cancellationToken)
-{
-    if (meal is null ||
-        UngültigesFeld(meal.Menü) ||
-        UngültigesFeld(meal.Preis) ||
-        UngültigesFeld(meal.Extras))
-    {
-        return Results.BadRequest();
-    }
-
-    string menu = meal.Menü!.Trim();
-    string price = meal.Preis!.Trim();
-    string extras = meal.Extras!.Trim();
-
-    await File.AppendAllTextAsync(
-        "huetten.csv",
-        $"{menu}, {price}, {extras}{Environment.NewLine}",
-        cancellationToken);
-
-    return Results.Created("/huetten", new { Menü = menu, Preis = price, Extras = extras });
-}
-
-bool UngültigesFeld(string? feld) =>
-    string.IsNullOrWhiteSpace(feld) ||
-    feld.Contains(';') ||
-    feld.Contains('\n') ||
-    feld.Contains('\r');
-
-app.MapGet("/pisten", GetPisten);
-app.MapGet("/skiverleih", GetSkiverleih);
-app.MapGet("/huetten", GetHuetten);
-app.MapPost("/huetten", PostHuetten);
->>>>>>>>> Temporary merge branch 2
 app.Run();
 
-sealed record HuettenEintrag(string? Menü, string? Preis, string? Extras);
+IResult CsvLesen(string csvPfad, char trennzeichen)
+{
+    var zeilen = File.ReadAllLines(csvPfad);
+    var kopfzeile = LeseKopfzeile(zeilen, trennzeichen);
+    var eintraege = new List<Dictionary<string, object>>();
+
+    for (var i = 1; i < zeilen.Length; i++)
+    {
+        if (string.IsNullOrWhiteSpace(zeilen[i]))
+        {
+            continue;
+        }
+
+        var werte = zeilen[i].Split(trennzeichen);
+        if (werte.Length != kopfzeile.Length)
+        {
+            throw new InvalidDataException($"CSV-Zeile {i + 1} hat nicht die erwartete Anzahl an Feldern.");
+        }
+
+        var eintrag = new Dictionary<string, object>(StringComparer.Ordinal);
+        for (var j = 0; j < kopfzeile.Length; j++)
+        {
+            var wert = werte[j].Trim();
+            if (kopfzeile[j] == "laenge_km" &&
+                int.TryParse(wert, NumberStyles.Integer, CultureInfo.InvariantCulture, out var laenge))
+            {
+                eintrag.Add(kopfzeile[j], laenge);
+            }
+            else
+            {
+                eintrag.Add(kopfzeile[j], wert);
+            }
+        }
+
+        eintraege.Add(eintrag);
+    }
+
+    return Results.Ok(eintraege);
+}
+
+IResult CsvAnlegen(string csvPfad, char trennzeichen, string route, JsonElement eintrag)
+{
+    var zeilen = File.ReadAllLines(csvPfad);
+    var kopfzeile = LeseKopfzeile(zeilen, trennzeichen);
+    if (eintrag.ValueKind != JsonValueKind.Object)
+    {
+        return Results.BadRequest(new { fehler = "Der Request-Body muss ein JSON-Objekt sein." });
+    }
+
+    var angegebeneFelder = new HashSet<string>(StringComparer.Ordinal);
+    foreach (var eigenschaft in eintrag.EnumerateObject())
+    {
+        if (!angegebeneFelder.Add(eigenschaft.Name) ||
+            !kopfzeile.Contains(eigenschaft.Name, StringComparer.Ordinal))
+        {
+            return Results.BadRequest(new { fehler = "Die Felder müssen exakt der CSV-Kopfzeile entsprechen." });
+        }
+    }
+
+    if (angegebeneFelder.Count != kopfzeile.Length)
+    {
+        return Results.BadRequest(new { fehler = "Alle Felder aus der CSV-Kopfzeile sind erforderlich." });
+    }
+
+    var werte = new string[kopfzeile.Length];
+    var gespeicherterEintrag = new Dictionary<string, string>(StringComparer.Ordinal);
+    for (var i = 0; i < kopfzeile.Length; i++)
+    {
+        if (!eintrag.TryGetProperty(kopfzeile[i], out var eigenschaft) ||
+            eigenschaft.ValueKind != JsonValueKind.String)
+        {
+            return Results.BadRequest(new { fehler = $"Das Feld '{kopfzeile[i]}' muss ein Textwert sein." });
+        }
+
+        var wert = eigenschaft.GetString();
+        if (string.IsNullOrWhiteSpace(wert) ||
+            wert.Contains(trennzeichen) ||
+            wert.Contains(';') ||
+            wert.Contains('\r') ||
+            wert.Contains('\n'))
+        {
+            return Results.BadRequest(new { fehler = $"Das Feld '{kopfzeile[i]}' darf nicht leer sein und keine Trennzeichen oder Zeilenumbrüche enthalten." });
+        }
+
+        werte[i] = wert;
+        gespeicherterEintrag.Add(kopfzeile[i], wert);
+    }
+
+    var csvInhalt = File.ReadAllText(csvPfad);
+    var zeilenumbruch = csvInhalt.EndsWith('\n') || csvInhalt.EndsWith('\r')
+        ? string.Empty
+        : Environment.NewLine;
+    File.AppendAllText(
+        csvPfad,
+        zeilenumbruch + string.Join(trennzeichen, werte) + Environment.NewLine);
+
+    return Results.Created(route, gespeicherterEintrag);
+}
+
+string[] LeseKopfzeile(string[] zeilen, char trennzeichen)
+{
+    if (zeilen.Length == 0)
+    {
+        throw new InvalidDataException("Die CSV-Datei enthält keine Kopfzeile.");
+    }
+
+    var kopfzeile = zeilen[0]
+        .TrimStart('\uFEFF')
+        .Split(trennzeichen)
+        .Select(feld => feld.Trim())
+        .ToArray();
+
+    if (kopfzeile.Any(string.IsNullOrWhiteSpace) ||
+        kopfzeile.Distinct(StringComparer.Ordinal).Count() != kopfzeile.Length)
+    {
+        throw new InvalidDataException("Die CSV-Datei enthält eine ungültige Kopfzeile.");
+    }
+
+    return kopfzeile;
+}
