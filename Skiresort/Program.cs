@@ -1,22 +1,12 @@
-using System.Text.Json;
-
 var builder = WebApplication.CreateBuilder(args);
 var app = builder.Build();
 
-<<<<<<<<< Temporary merge branch 1
-Console.WriteLine("Pisten werden geladen...");
-
-string inhalt = File.ReadAllText("C:/Users/Daniela/OneDrive - BHAK Judenburg, BAfEP Judenburg/Dokumente/Schule/3ck/APR/Skiresort/ski-resort/Skiresort/pisten.csv");
-Console.WriteLine(inhalt);
-
-IResult Pisten()
-=========
 IResult GetPisten()
->>>>>>>>> Temporary merge branch 2
 {
     string[] lines = File.ReadAllLines("pisten.csv");
     var pistes = new List<object>();
 
+    // Ab Zeile 1 lesen, damit die CSV-Kopfzeile nicht als Datensatz ausgegeben wird.
     for (int i = 1; i < lines.Length; i++)
     {
         if (string.IsNullOrWhiteSpace(lines[i]))
@@ -37,32 +27,30 @@ IResult GetPisten()
     return Results.Ok(pistes);
 }
 
-<<<<<<<<< Temporary merge branch 1
-IResult PistenAnlegen(JsonElement pisten)
+async Task<IResult> PostPisten(PistenEintrag? pisten, CancellationToken cancellationToken)
 {
-    string name = pisten.GetProperty("name").GetString();
-    Console.WriteLine(name);
-    string kategorie = pisten.GetProperty("kategorie").GetString();
-    Console.WriteLine(kategorie);
-    int laenge_km = pisten.GetProperty("laenge_km").GetInt16();
-    Console.WriteLine(laenge_km);
+    if (pisten is null ||
+        UngültigesFeld(pisten.name) ||
+        UngültigesFeld(pisten.kategorie) ||
+        UngültigesFeld(pisten.laenge_km))
+    {
+        return Results.BadRequest();
+    }
 
-    string csv_zeile = name + "," + kategorie + "," + laenge_km.ToString();
-    File.AppendAllText("C:/Users/Daniela/OneDrive - BHAK Judenburg, BAfEP Judenburg/Dokumente/Schule/3ck/APR/Skiresort/ski-resort/Skiresort/pisten.csv", csv_zeile + Environment.NewLine);
-    
-    return Results.Json(pisten, statusCode: 201);
+    string name = pisten.name!.Trim();
+    string kategorie = pisten.kategorie!.Trim();
+    string laengeKm = pisten.laenge_km!.Trim();
+    await AppendCsvRowAsync("pisten.csv", $"{name},{kategorie},{laengeKm}", cancellationToken);
+
+    return Results.Created("/pisten", new { name, kategorie, laenge_km = laengeKm });
 }
-app.MapGet("/", () => "Hello World!");
-app.MapGet("/pisten", Pisten);
 
-app.MapPost("/newPiste", PistenAnlegen);
-
-=========
 IResult GetSkiverleih()
 {
     string[] lines = File.ReadAllLines("skiverleih_katja.csv");
     var items = new List<object>();
 
+    // Die erste Zeile enthält die Spaltennamen und wird übersprungen.
     for (int i = 1; i < lines.Length; i++)
     {
         if (string.IsNullOrWhiteSpace(lines[i]))
@@ -84,11 +72,38 @@ IResult GetSkiverleih()
     return Results.Ok(items);
 }
 
-IResult PistenAnlegen(JsonElement pisten)
+async Task<IResult> PostSkiverleih(SkiverleihEintrag? item, CancellationToken cancellationToken)
+{
+    if (item is null ||
+        UngültigesFeld(item.artikel) ||
+        UngültigesFeld(item.kategorie) ||
+        UngültigesFeld(item.preis_pro_stunde) ||
+        UngültigesFeld(item.größe))
+    {
+        return Results.BadRequest();
+    }
+
+    string artikel = item.artikel!.Trim();
+    string kategorie = item.kategorie!.Trim();
+    string preis = item.preis_pro_stunde!.Trim();
+    string größe = item.größe!.Trim();
+
+    await AppendCsvRowAsync(
+        "skiverleih_katja.csv",
+        $"{artikel},{kategorie},{preis},{größe}",
+        cancellationToken);
+
+    return Results.Created(
+        "/skiverleih",
+        new { artikel, kategorie, preis_pro_stunde = preis, größe });
+}
+
+IResult GetHuetten()
 {
     string[] lines = File.ReadAllLines("huetten.csv");
     var meals = new List<object>();
 
+    // Die CSV-Kopfzeile überspringen und nur die Datenzeilen einlesen.
     for (int i = 1; i < lines.Length; i++)
     {
         if (string.IsNullOrWhiteSpace(lines[i]))
@@ -111,6 +126,7 @@ IResult PistenAnlegen(JsonElement pisten)
 
 async Task<IResult> PostHuetten(HuettenEintrag? meal, CancellationToken cancellationToken)
 {
+    // Alle drei Textfelder müssen befüllt sein und dürfen keine verbotenen Zeichen enthalten.
     if (meal is null ||
         UngültigesFeld(meal.Menü) ||
         UngültigesFeld(meal.Preis) ||
@@ -123,25 +139,47 @@ async Task<IResult> PostHuetten(HuettenEintrag? meal, CancellationToken cancella
     string price = meal.Preis!.Trim();
     string extras = meal.Extras!.Trim();
 
-    await File.AppendAllTextAsync(
+    // Die neue Zeile wird angehängt; vorhandene CSV-Daten bleiben erhalten.
+    await AppendCsvRowAsync(
         "huetten.csv",
-        $"{menu}, {price}, {extras}{Environment.NewLine}",
+        $"{menu}, {price}, {extras}",
         cancellationToken);
 
+    // 201 Created bestätigt, dass der neue Datensatz gespeichert wurde.
     return Results.Created("/huetten", new { Menü = menu, Preis = price, Extras = extras });
 }
 
+async Task AppendCsvRowAsync(string datei, string zeile, CancellationToken cancellationToken)
+{
+    string inhalt = await File.ReadAllTextAsync(datei, cancellationToken);
+    string trennzeichen = inhalt.Length == 0 ||
+        inhalt.EndsWith('\n') ||
+        inhalt.EndsWith('\r')
+        ? ""
+        : Environment.NewLine;
+
+    await File.AppendAllTextAsync(
+        datei,
+        $"{trennzeichen}{zeile}{Environment.NewLine}",
+        cancellationToken);
+}
+
+// Leere Werte, Semikolons und Zeilenumbrüche sind laut Angabe ungültig.
 bool UngültigesFeld(string? feld) =>
     string.IsNullOrWhiteSpace(feld) ||
     feld.Contains(';') ||
     feld.Contains('\n') ||
     feld.Contains('\r');
 
+// GET liest die Daten; POST hängt einen neuen Hütten-Datensatz an dieselbe CSV an.
 app.MapGet("/pisten", GetPisten);
 app.MapGet("/skiverleih", GetSkiverleih);
 app.MapGet("/huetten", GetHuetten);
+app.MapPost("/pisten", PostPisten);
+app.MapPost("/skiverleih", PostSkiverleih);
 app.MapPost("/huetten", PostHuetten);
->>>>>>>>> Temporary merge branch 2
 app.Run();
 
+sealed record PistenEintrag(string? name, string? kategorie, string? laenge_km);
+sealed record SkiverleihEintrag(string? artikel, string? kategorie, string? preis_pro_stunde, string? größe);
 sealed record HuettenEintrag(string? Menü, string? Preis, string? Extras);
