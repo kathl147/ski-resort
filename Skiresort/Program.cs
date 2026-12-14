@@ -1,65 +1,130 @@
-
+using System.Globalization;
 using System.Text.Json;
 
 var builder = WebApplication.CreateBuilder(args);
 var app = builder.Build();
-
-IResult Pisten()
-{
-    string[] inhalt = File.ReadAllLines("C:/Users/WOLFSBERGERKATJA/OneDrive - BHAK Judenburg, BAfEP Judenburg/3. HAK/APR/GitHub/ski-resort/Skiresort/skiverleih_katja.csv");
-    
-    string[] inhalt = File.ReadAllLines("C:/Users/Daniela/OneDrive - BHAK Judenburg, BAfEP Judenburg/Dokumente/Schule/3ck/APR/Skiresort/ski-resort/Skiresort/pisten.csv");
-
-    Console.WriteLine(inhalt);
-    var pisten = new List<object>(); /*in Phython: pisten =[]*/
-
-    for (int i = 1; i < inhalt.Length; i++)
-    {
-        string[] felder = inhalt[i].Split(",");
-        Console.WriteLine(felder[0]);
-
-        pisten.Add(new {
-            name = felder[0],
-            kategorie = felder[1],
-            laenge_km = felder[2]
-        });
-    }
-
-    return Results.Json(verleih);
-}
-
-IResult ProduktAnlegen(JsonElement produkt)
-{
-#pragma warning disable CS8600 // Converting null literal or possible null value to non-nullable type.
-    string artikel = produkt.GetProperty("artikel").GetString();
-#pragma warning restore CS8600 // Converting null literal or possible null value to non-nullable type.
-    Console.WriteLine(artikel);
-
-#pragma warning disable CS8600 // Converting null literal or possible null value to non-nullable type.
-    string kategorie = produkt.GetProperty("kategorie").GetString();
-#pragma warning restore CS8600 // Converting null literal or possible null value to non-nullable type.
-    Console.WriteLine(kategorie);
-
-    int preis_pro_stunde = produkt.GetProperty("preis_pro_stunde").GetInt16();
-    Console.WriteLine(preis_pro_stunde);
-
-    int größe = produkt.GetProperty("größe").GetInt16();
-    Console.WriteLine(größe);
-
-    string csv_zeile = artikel + "," + kategorie + "," + preis_pro_stunde.ToString() + "," + größe.ToString();
-    File.AppendAllText("C:/Users/WOLFSBERGERKATJA/OneDrive - BHAK Judenburg, BAfEP Judenburg/3. HAK/APR/WolfsCoffee/produkte.csv", csv_zeile + Environment.NewLine);
-
-    return Results.Json(produkt, statusCode: 201);
-}
-
-app.MapGet("/skiverleih", skiverleih);
-app.MapPost("/new", ProduktAnlegen);
-
-app.Run();
-
-    return Results.Json(pisten);
-}
+var pistenCsvPfad = Path.Combine(builder.Environment.ContentRootPath, "pisten.csv");
+var skiverleihCsvPfad = Path.Combine(builder.Environment.ContentRootPath, "skiverleih_katja.csv");
 
 app.MapGet("/", () => "Hello World!");
-app.MapGet("/pisten", Pisten);
+app.MapGet("/pisten", () => CsvLesen(pistenCsvPfad, ','));
+app.MapGet("/skiverleih", () => CsvLesen(skiverleihCsvPfad, ','));
+app.MapPost("/skiverleih", SkiverleihAnlegen);
+
 app.Run();
+
+IResult CsvLesen(string csvPfad, char trennzeichen)
+{
+    var zeilen = File.ReadAllLines(csvPfad);
+    var kopfzeile = LeseKopfzeile(zeilen, trennzeichen);
+    var eintraege = new List<Dictionary<string, object>>();
+
+    for (var i = 1; i < zeilen.Length; i++)
+    {
+        if (string.IsNullOrWhiteSpace(zeilen[i]))
+        {
+            continue;
+        }
+
+        var werte = zeilen[i].Split(trennzeichen);
+        if (werte.Length != kopfzeile.Length)
+        {
+            throw new InvalidDataException($"CSV-Zeile {i + 1} hat nicht die erwartete Anzahl an Feldern.");
+        }
+
+        var eintrag = new Dictionary<string, object>(StringComparer.Ordinal);
+        for (var j = 0; j < kopfzeile.Length; j++)
+        {
+            if (trennzeichen == ',' &&
+                kopfzeile[j] == "laenge_km" &&
+                int.TryParse(werte[j], NumberStyles.Integer, CultureInfo.InvariantCulture, out var laenge))
+            {
+                eintrag.Add(kopfzeile[j], laenge);
+            }
+            else
+            {
+                eintrag.Add(kopfzeile[j], werte[j]);
+            }
+        }
+
+        eintraege.Add(eintrag);
+    }
+
+    return Results.Ok(eintraege);
+}
+
+IResult SkiverleihAnlegen(JsonElement artikel)
+{
+    var zeilen = File.ReadAllLines(skiverleihCsvPfad);
+    var kopfzeile = LeseKopfzeile(zeilen, ',');
+    if (artikel.ValueKind != JsonValueKind.Object)
+    {
+        return Results.BadRequest(new { fehler = "Der Request-Body muss ein JSON-Objekt sein." });
+    }
+
+    var angegebeneFelder = new HashSet<string>(StringComparer.Ordinal);
+    foreach (var eigenschaft in artikel.EnumerateObject())
+    {
+        if (!angegebeneFelder.Add(eigenschaft.Name) ||
+            !kopfzeile.Contains(eigenschaft.Name, StringComparer.Ordinal))
+        {
+            return Results.BadRequest(new { fehler = "Die Felder müssen exakt der CSV-Kopfzeile entsprechen." });
+        }
+    }
+
+    if (angegebeneFelder.Count != kopfzeile.Length)
+    {
+        return Results.BadRequest(new { fehler = "Alle Felder aus der CSV-Kopfzeile sind erforderlich." });
+    }
+
+    var werte = new string[kopfzeile.Length];
+    var gespeicherterArtikel = new Dictionary<string, string>(StringComparer.Ordinal);
+    for (var i = 0; i < kopfzeile.Length; i++)
+    {
+        if (!artikel.TryGetProperty(kopfzeile[i], out var eigenschaft) ||
+            eigenschaft.ValueKind != JsonValueKind.String)
+        {
+            return Results.BadRequest(new { fehler = $"Das Feld '{kopfzeile[i]}' muss ein Textwert sein." });
+        }
+
+        var wert = eigenschaft.GetString();
+        if (string.IsNullOrWhiteSpace(wert) ||
+            wert.Contains(',') ||
+            wert.Contains(';') ||
+            wert.Contains('\r') ||
+            wert.Contains('\n'))
+        {
+            return Results.BadRequest(new { fehler = $"Das Feld '{kopfzeile[i]}' darf nicht leer sein und keine Trennzeichen oder Zeilenumbrüche enthalten." });
+        }
+
+        werte[i] = wert;
+        gespeicherterArtikel.Add(kopfzeile[i], wert);
+    }
+
+    var csvInhalt = File.ReadAllText(skiverleihCsvPfad);
+    var zeilenumbruch = csvInhalt.EndsWith('\n') || csvInhalt.EndsWith('\r')
+        ? string.Empty
+        : Environment.NewLine;
+    File.AppendAllText(
+        skiverleihCsvPfad,
+        zeilenumbruch + string.Join(',', werte) + Environment.NewLine);
+
+    return Results.Created("/skiverleih", gespeicherterArtikel);
+}
+
+string[] LeseKopfzeile(string[] zeilen, char trennzeichen)
+{
+    if (zeilen.Length == 0)
+    {
+        throw new InvalidDataException("Die CSV-Datei enthält keine Kopfzeile.");
+    }
+
+    var kopfzeile = zeilen[0].TrimStart('\uFEFF').Split(trennzeichen);
+    if (kopfzeile.Any(string.IsNullOrWhiteSpace) ||
+        kopfzeile.Distinct(StringComparer.Ordinal).Count() != kopfzeile.Length)
+    {
+        throw new InvalidDataException("Die CSV-Datei enthält eine ungültige Kopfzeile.");
+    }
+
+    return kopfzeile;
+}
