@@ -45,4 +45,7 @@ IResult PistenAnlegen(JsonElement pisten)
 }
 app.MapGet("/", () => "Hello World!");
 app.MapGet("/pisten", Pisten);
+
+app.MapPost("/newPiste", PistenAnlegen);
+
 app.Run();
