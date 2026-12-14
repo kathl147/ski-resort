@@ -10,23 +10,53 @@ Console.WriteLine(inhalt);
 
 IResult Pisten()
 {
-    string[] inhalt = File.ReadAllLines("C:/Users/Daniela/OneDrive - BHAK Judenburg, BAfEP Judenburg/Dokumente/Schule/3ck/APR/Skiresort/ski-resort/Skiresort/pisten.csv");
+    string[] lines = File.ReadAllLines("pisten.csv");
+    var pistes = new List<object>();
 
-    Console.WriteLine(inhalt);
-    var pisten = new List<object>(); /*in Phython: pisten =[]*/
-
-    for (int i = 1; i < inhalt.Length; i++)
+    for (int i = 1; i < lines.Length; i++)
     {
-        string[] felder = inhalt[i].Split(",");
-        Console.WriteLine(felder[0]);
+        if (string.IsNullOrWhiteSpace(lines[i]))
+            continue;
 
-        pisten.Add(new {
-            name = felder[0],
-            kategorie = felder[1],
-            laenge_km = felder[2]
+        string[] fields = lines[i].Split(',');
+        if (fields.Length != 3)
+            throw new InvalidDataException($"Ungültiger Pisten-Datensatz in Zeile {i + 1}.");
+
+        pistes.Add(new
+        {
+            name = fields[0].Trim(),
+            kategorie = fields[1].Trim(),
+            laenge_km = fields[2].Trim()
         });
     }
-    return Results.Json(pisten);
+
+    return Results.Ok(pistes);
+}
+
+IResult GetSkiverleih()
+{
+    string[] lines = File.ReadAllLines("skiverleih_katja.csv");
+    var items = new List<object>();
+
+    for (int i = 1; i < lines.Length; i++)
+    {
+        if (string.IsNullOrWhiteSpace(lines[i]))
+            continue;
+
+        string[] fields = lines[i].Split(',');
+        if (fields.Length != 4)
+            throw new InvalidDataException($"Ungültiger Skiverleih-Datensatz in Zeile {i + 1}.");
+
+        items.Add(new
+        {
+            artikel = fields[0].Trim(),
+            kategorie = fields[1].Trim(),
+            preis_pro_stunde = fields[2].Trim(),
+            größe = fields[3].Trim()
+        });
+    }
+
+    return Results.Ok(items);
 }
 
 IResult PistenAnlegen(JsonElement pisten)
@@ -49,3 +79,5 @@ app.MapGet("/pisten", Pisten);
 app.MapPost("/newPiste", PistenAnlegen);
 
 app.Run();
+
+sealed record HuettenEintrag(string? Menü, string? Preis, string? Extras);
