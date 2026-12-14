@@ -6,7 +6,6 @@ var app = builder.Build();
 
 IResult Pisten()
 {
-    string[] inhalt = File.ReadAllLines("C:/Users/WOLFSBERGERKATJA/OneDrive - BHAK Judenburg, BAfEP Judenburg/3. HAK/APR/GitHub/ski-resort/Skiresort/skiverleih_katja.csv");
     
     string[] inhalt = File.ReadAllLines("C:/Users/Daniela/OneDrive - BHAK Judenburg, BAfEP Judenburg/Dokumente/Schule/3ck/APR/Skiresort/ski-resort/Skiresort/pisten.csv");
 
@@ -25,11 +24,13 @@ IResult Pisten()
         });
     }
 
-    return Results.Json(verleih);
+    return Results.Json(pisten);
 }
 
 IResult ProduktAnlegen(JsonElement produkt)
 {
+    string[] inhalt = File.ReadAllLines("C:/Users/WOLFSBERGERKATJA/OneDrive - BHAK Judenburg, BAfEP Judenburg/3. HAK/APR/GitHub/ski-resort/Skiresort/skiverleih_katja.csv");
+
 #pragma warning disable CS8600 // Converting null literal or possible null value to non-nullable type.
     string artikel = produkt.GetProperty("artikel").GetString();
 #pragma warning restore CS8600 // Converting null literal or possible null value to non-nullable type.
@@ -57,8 +58,8 @@ app.MapPost("/new", ProduktAnlegen);
 
 app.Run();
 
-    return Results.Json(pisten);
-}
+    return Results.Json(verleih);
+
 
 app.MapGet("/", () => "Hello World!");
 app.MapGet("/pisten", Pisten);
