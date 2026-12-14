@@ -3,7 +3,16 @@ using System.Text.Json;
 var builder = WebApplication.CreateBuilder(args);
 var app = builder.Build();
 
+<<<<<<<<< Temporary merge branch 1
+Console.WriteLine("Pisten werden geladen...");
+
+string inhalt = File.ReadAllText("C:/Users/Daniela/OneDrive - BHAK Judenburg, BAfEP Judenburg/Dokumente/Schule/3ck/APR/Skiresort/ski-resort/Skiresort/pisten.csv");
+Console.WriteLine(inhalt);
+
+IResult Pisten()
+=========
 IResult GetPisten()
+>>>>>>>>> Temporary merge branch 2
 {
     string[] lines = File.ReadAllLines("pisten.csv");
     var pistes = new List<object>();
@@ -28,23 +37,27 @@ IResult GetPisten()
     return Results.Ok(pistes);
 }
 
+<<<<<<<<< Temporary merge branch 1
 IResult PistenAnlegen(JsonElement pisten)
 {
-    string name = pisten.GetProperty("name").GetString()!;
+    string name = pisten.GetProperty("name").GetString();
     Console.WriteLine(name);
-    string kategorie = pisten.GetProperty("kategorie").GetString()!;
+    string kategorie = pisten.GetProperty("kategorie").GetString();
     Console.WriteLine(kategorie);
     int laenge_km = pisten.GetProperty("laenge_km").GetInt16();
     Console.WriteLine(laenge_km);
 
     string csv_zeile = name + "," + kategorie + "," + laenge_km.ToString();
-    File.AppendAllText("pisten.csv", csv_zeile + Environment.NewLine);
+    File.AppendAllText("C:/Users/Daniela/OneDrive - BHAK Judenburg, BAfEP Judenburg/Dokumente/Schule/3ck/APR/Skiresort/ski-resort/Skiresort/pisten.csv", csv_zeile + Environment.NewLine);
     
     return Results.Json(pisten, statusCode: 201);
 }
 app.MapGet("/", () => "Hello World!");
-app.MapGet("/pisten", GetPisten);
+app.MapGet("/pisten", Pisten);
+
 app.MapPost("/newPiste", PistenAnlegen);
+
+=========
 IResult GetSkiverleih()
 {
     string[] lines = File.ReadAllLines("skiverleih_katja.csv");
@@ -71,7 +84,7 @@ IResult GetSkiverleih()
     return Results.Ok(items);
 }
 
-IResult GetHuetten()
+IResult PistenAnlegen(JsonElement pisten)
 {
     string[] lines = File.ReadAllLines("huetten.csv");
     var meals = new List<object>();
@@ -124,9 +137,11 @@ bool UngültigesFeld(string? feld) =>
     feld.Contains('\n') ||
     feld.Contains('\r');
 
+app.MapGet("/pisten", GetPisten);
 app.MapGet("/skiverleih", GetSkiverleih);
 app.MapGet("/huetten", GetHuetten);
 app.MapPost("/huetten", PostHuetten);
+>>>>>>>>> Temporary merge branch 2
 app.Run();
 
 sealed record HuettenEintrag(string? Menü, string? Preis, string? Extras);
